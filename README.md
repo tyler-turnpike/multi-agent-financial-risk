@@ -1,151 +1,108 @@
-# Multi-Agent Financial Risk Assessment — Bull vs Bear
+# Multi-Agent Financial Risk Assessment: Bull vs Bear
 
-A portfolio project that demonstrates genuine multi-agent design: six specialized agents gather evidence, argue opposing cases, and synthesize an explainable risk rating through a structured Bull-vs-Bear debate.
+![tests](https://github.com/aryan-s-rathore/multi-agent-financial-risk/actions/workflows/tests.yml/badge.svg)
+![python](https://img.shields.io/badge/python-3.11-blue) ![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-purple) ![license](https://img.shields.io/badge/license-MIT-green)
+
+Six agents rate a company's financial risk. Two gather evidence, a **Bull** and a **Bear** argue opposite cases from that evidence, and a **Judge** issues the rating. The debate transcript is the explanation: every claim cites an evidence ID you can trace back to a ratio or a filing.
+
+**Headline result.** On Silicon Valley Bank's FY2022 filings, a single-agent baseline rates SVB **Moderate**: profitable, with CET1 at 12.1%. The debate rates it **High**, because the Bear surfaces the **$15.2B of unrealised losses on held-to-maturity securities** (which the capital ratios don't show) and the **94% uninsured deposit base**. SVB failed on 10 March 2023. → [Full write-up](examples/debate_changed_verdict.md)
+
+![SVB run: evidence, debate and verdict](docs/svb-demo.png)
+<sub>UI running in mock mode (no API key). The layout and stream are real; the agent text is canned.</sub>
+
+---
 
 ## Why multi-agent?
 
-A single agent anchors on one narrative and confirms it. Dedicated Bull/Bear advocates force both risk directions to be represented. The verdict emerges from a visible debate — the transcript *is* the explanation.
+A single agent tends to anchor on the first numbers it sees and confirm them. Giving the high-risk and low-risk cases each a dedicated advocate forces both directions to be argued from the same frozen evidence. The Judge then weighs the arguments, not just the raw data. A single-agent baseline is built in (`backend/baseline/`), so every run can show whether the extra agents changed the answer.
 
-[**See the SVB demo →**](examples/debate_changed_verdict.md) — Single-agent says Moderate. Debate reveals the $15B HTM loss + 94% uninsured deposits → verdict flips to High.
-
----
-
-## The Agent Team
-
-| Agent | Role | Model |
-|-------|------|-------|
-| Orchestrator | Deterministic routing (no LLM) | — |
-| Quant | Compute ratios, flag anomalies → evidence `Q*` | gpt-4o-mini |
-| Qualitative | RAG over filings + red-flag scan → evidence `QL*` | gpt-4o-mini |
-| Bull | Argue strongest LOW-risk case, cite evidence IDs | gpt-4o |
-| Bear | Argue strongest HIGH-risk case, cite evidence IDs | gpt-4o |
-| Judge | Weigh the debate, issue calibrated rating | gpt-4o |
-
-## Architecture
+## How it works
 
 ```
-Company input
-     │
-     ▼
-Orchestrator (deterministic)
-     │
-     ├── Quant Agent ─────┐
-     │                    ├── Evidence Pool (frozen)
-     └── Qual Agent ──────┘
-                          │
-              ┌───────────▼──────────────┐
-              │  Debate Loop (≤4 rounds)  │
-              │  Bull → Bear → check     │
-              └───────────┬──────────────┘
-                          ▼
-                     Judge → Rating + Rationale + Transcript
-                          │
-                          ▼ SSE stream → React UI
+Company ──► Orchestrator (deterministic, no LLM)
+               │
+     ┌─────────┴─────────┐   run in parallel
+  Quant agent       Qualitative agent
+  ratios → Q1..Qn   RAG over 10-K excerpts + red-flag scan → QL1..QLn
+     └─────────┬─────────┘
+          Evidence pool (frozen)
+               │
+     Debate loop, ≤ 4 rounds:  Bull ─► Bear ─► stop?
+               │                 (max rounds · staleness · convergence)
+               ▼
+            Judge ─► rating + rationale + decisive evidence IDs
+               │
+        FastAPI SSE stream ─► React UI (live debate, evidence panel, verdict)
 ```
 
-## Quick Start
+| Agent | Job | Tools | Model |
+|---|---|---|---|
+| Orchestrator | Route the run | none | none |
+| Quant | Compute ratios, flag anomalies | `ratio_calculator` | gpt-4o-mini |
+| Qualitative | Retrieve filing passages, scan for red flags | `filing_retriever` (ChromaDB), `red_flag_scanner` | gpt-4o-mini |
+| Bull | Strongest **low-risk** case, citing evidence IDs | none: argues only from the pool | gpt-4o |
+| Bear | Strongest **high-risk** case, citing evidence IDs | none: argues only from the pool | gpt-4o |
+| Judge | Weigh the debate, issue a calibrated rating | none | gpt-4o |
+
+Bull and Bear get no retrieval tools on purpose. They can only argue from evidence the gatherers found, so they can't invent facts mid-debate.
+
+## Run it
 
 ```bash
-# Clone / enter the repo
-cd "Financial Risk Analysis"
-
-# Copy env file and add your OpenAI key
-cp .env.example .env
-# Edit .env: set OPENAI_API_KEY=sk-...
-
-# One-command launch (sets up venv, installs deps, builds frontend)
-chmod +x run.sh && ./run.sh
+git clone https://github.com/aryan-s-rathore/multi-agent-financial-risk.git
+cd multi-agent-financial-risk
+cp .env.example .env          # add OPENAI_API_KEY, or leave it empty for mock mode
+./run.sh                      # venv + deps + frontend build + server
 ```
 
-Open **http://localhost:8000** — pick a company and run an assessment.
+Open http://localhost:8000, pick a company and tick **Compare with single-agent baseline**.
 
-### Mock Mode (no API key needed)
-If `OPENAI_API_KEY` is not set, the app automatically runs in **mock mode** — deterministic, fast, free. All agents return realistic canned output. The full UI, SSE stream, debate, and verdict all work.
+**Mock mode.** Without an API key, every agent returns deterministic canned output and the Judge becomes a simple severity-weighted score. Mock mode is for running the UI and the tests for free. It is not how ratings are produced. Real ratings come from the LLM agents.
+
+Dev mode with hot reload:
 
 ```bash
-# Force mock mode even with a key set
-MOCK_LLM=1 ./run.sh
-```
-
-### Development Mode (hot reload)
-```bash
-# Terminal 1 — backend
 source .venv/bin/activate && uvicorn backend.api.main:app --reload --port 8000
-
-# Terminal 2 — frontend (proxies /api to :8000)
-export PATH="$HOME/.local/node/bin:$PATH"
-cd frontend && npm run dev    # → http://localhost:5173
+cd frontend && npm install && npm run dev      # http://localhost:5173, proxies /api
 ```
 
-### Build RAG Vector Store (real mode only)
+To build the RAG store (real mode): `python scripts/ingest_filings.py`
+
+## Tests
+
 ```bash
-source .venv/bin/activate && python scripts/ingest_filings.py
+MOCK_LLM=1 python -m pytest -q
 ```
 
----
+The tests cover the red-flag scanner (whole-word matching, negation handling: "*no* going-concern language" is a clean signal, not a red flag) and an end-to-end mock run of the LangGraph pipeline over the SSE stream. CI runs them on every push.
 
 ## Dataset
 
-Six companies covering the full risk spectrum:
+Six companies spanning the risk spectrum: MSFT, AAPL (strong); JNJ (litigation overhang); BA (distressed); **SVB 2022** (hidden risk); BBBY 2022 (going-concern). Each has a `financials/*.json` and a `filings/*.md` of 10-K excerpts and headlines. The figures are illustrative but realistic and labelled as such in the JSON. SVB's figures follow its reported FY2022 10-K.
 
-| Ticker | Profile | Expected Rating |
-|--------|---------|----------------|
-| MSFT | Strong — cloud growth, Aaa credit | Low |
-| AAPL | Strong — high margin, massive FCF | Low |
-| JNJ | Mixed — strong ratios, talc litigation overhang | Moderate |
-| BA | Distressed — negative equity, FAA production cap | Elevated–High |
-| **SVB (2022)** | **Hidden risk — good ratios, $15B HTM losses, 94% uninsured deposits** | **High (baseline: Moderate)** |
-| BBBY (2022) | Distressed — going-concern, negative equity, cash burn | High |
-
-Figures are **illustrative-but-realistic** (labelled in JSON). SVB figures are based on publicly reported FY2022 10-K data.
-
----
-
-## Environment Variables
-
-```env
-OPENAI_API_KEY=sk-...        # omit → mock mode
-MOCK_LLM=                    # 1 = force mock even with a key
-
-MODEL_QUANT=gpt-4o-mini
-MODEL_QUALITATIVE=gpt-4o-mini
-MODEL_BULL=gpt-4o
-MODEL_BEAR=gpt-4o
-MODEL_JUDGE=gpt-4o           # upgrade to o-series for maximum reasoning
-
-MAX_DEBATE_ROUNDS=4
-```
-
----
-
-## Concept Coverage (for interviews)
-
-- Multi-agent orchestration with routing and hand-offs
-- Parallel agent execution (Quant + Qualitative run concurrently)
-- Adversarial debate pattern — Bull and Bear as structural adversaries
-- Shared state management across a LangGraph StateGraph
-- Loop control with three termination conditions (max-rounds, staleness, convergence)
-- Role specialization + per-role prompt engineering with hard guardrails
-- Separation of concerns: gather / argue / judge
-- RAG integration via ChromaDB over 10-K filing excerpts
-- Tool use scoped per agent (Bull/Bear have NO retrieval tools)
-- Explainability via audit trail — the debate transcript is the rationale
-- Single-agent baseline comparison proving the architecture earns its complexity
-
----
-
-## Project Structure
+## Project layout
 
 ```
 backend/
-  agents/          orchestrator, quant, qualitative, bull, bear, judge
-  graph/           state.py, build_graph.py (LangGraph), termination.py
-  tools/           ratio_calculator, red_flag_scanner, filing_retriever (RAG)
-  llm/models.py    per-role OpenAI factory + mock mode
-  baseline/        single_agent.py (the v1 comparison)
-  api/main.py      FastAPI + SSE /api/assess
-frontend/src/      React (Vite) — CompanyBar, EvidencePanel, DebateArena, VerdictCard
-data/              financials/*.json + filings/*.md (6 companies)
-examples/          debate_changed_verdict.md (SVB verdict flip writeup)
-scripts/           ingest_filings.py (build Chroma store)
+  agents/      orchestrator, quant, qualitative, bull, bear, judge
+  graph/       LangGraph StateGraph, shared state, termination rules
+  tools/       ratio_calculator, red_flag_scanner, filing_retriever (RAG)
+  llm/         per-role model factory + mock mode
+  baseline/    single-agent comparison
+  api/         FastAPI + SSE endpoint /api/assess
+frontend/src/  React (Vite): CompanyBar, EvidencePanel, DebateArena, VerdictCard
+data/          financials/*.json, filings/*.md
+examples/      SVB write-up
+docs/          spec, build plan, screenshot
+tests/         scanner + pipeline tests
 ```
+
+## Limitations and next steps
+
+- The filings are hand-curated excerpts, not full 10-Ks. Next: pull them from SEC EDGAR automatically.
+- Ratings are judged on 6 companies. A proper evaluation needs a labelled set (e.g. past bank failures vs survivors) and a calibration check.
+- The red-flag scanner is keyword-based with negation handling. An LLM or classifier pass would catch paraphrased risks.
+
+---
+
+Built by **Aryan Singh Rathore** (BS-MS Economics, IIT Roorkee) · [GitHub](https://github.com/aryan-s-rathore)
