@@ -5,7 +5,7 @@
 
 Six agents rate a company's financial risk. Two gather evidence, a **Bull** and a **Bear** argue opposite cases from that evidence, and a **Judge** issues the rating. The debate transcript is the explanation: every claim cites an evidence ID you can trace back to a ratio or a filing.
 
-**Headline result.** On Silicon Valley Bank's FY2022 filings, a single-agent baseline rates SVB **Moderate**: profitable, with CET1 at 12.1%. The debate rates it **High**, because the Bear surfaces the **$15.2B of unrealised losses on held-to-maturity securities** (which the capital ratios don't show) and the **94% uninsured deposit base**. SVB failed on 10 March 2023. → [Full write-up](examples/debate_changed_verdict.md)
+**Headline result** (GPT-4o run). On Silicon Valley Bank's FY2022 filings, a single-agent baseline rates SVB **Moderate**: profitable, with CET1 at 12.1%. The debate rates it **High**, because the Bear surfaces the **$15.2B of unrealised losses on held-to-maturity securities** (which the capital ratios don't show) and the **94% uninsured deposit base**. SVB failed on 10 March 2023. → [Full write-up](examples/debate_changed_verdict.md)
 
 ![SVB run: evidence, debate and verdict](docs/svb-demo.png)
 <sub>UI running in mock mode (no API key). The layout and stream are real; the agent text is canned.</sub>
