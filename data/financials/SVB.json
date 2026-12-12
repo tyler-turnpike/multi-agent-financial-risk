@@ -1,0 +1,41 @@
+{
+  "company": "Silicon Valley Bank (SVB Financial Group)",
+  "ticker": "SVB",
+  "fiscal_year": "FY2022",
+  "currency": "USD",
+  "unit": "millions",
+  "profile": "hidden-risk",
+  "sector": "banking",
+  "note": "Illustrative-but-realistic figures based on publicly reported FY2022 data. SVB collapsed in March 2023.",
+  "income_statement": {
+    "revenue": 5817,
+    "cogs": 1200,
+    "operating_income": 1575,
+    "ebit": 1575,
+    "interest_expense": 862,
+    "net_income": 1492
+  },
+  "balance_sheet": {
+    "current_assets": 26200,
+    "inventory": 0,
+    "cash_and_equivalents": 13870,
+    "current_liabilities": 178000,
+    "short_term_debt": 0,
+    "long_term_debt": 4080,
+    "total_assets": 211793,
+    "total_liabilities": 195420,
+    "total_equity": 16373,
+    "htm_securities": 91321,
+    "htm_unrealized_losses": 15158,
+    "uninsured_deposits_pct": 94
+  },
+  "cash_flow": {
+    "operating_cash_flow": 1847,
+    "capex": -312,
+    "free_cash_flow": 1535
+  },
+  "regulatory_capital": {
+    "cet1_ratio_pct": 12.1,
+    "tier1_ratio_pct": 15.4
+  }
+}

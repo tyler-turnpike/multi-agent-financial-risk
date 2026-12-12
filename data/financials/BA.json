@@ -1,0 +1,32 @@
+{
+  "company": "Boeing Company",
+  "ticker": "BA",
+  "fiscal_year": "FY2023",
+  "currency": "USD",
+  "unit": "millions",
+  "profile": "distressed",
+  "income_statement": {
+    "revenue": 77794,
+    "cogs": 73600,
+    "operating_income": -773,
+    "ebit": -773,
+    "interest_expense": 2459,
+    "net_income": -2222
+  },
+  "balance_sheet": {
+    "current_assets": 83681,
+    "inventory": 75803,
+    "cash_and_equivalents": 13627,
+    "current_liabilities": 73779,
+    "short_term_debt": 4622,
+    "long_term_debt": 52318,
+    "total_assets": 137007,
+    "total_liabilities": 152956,
+    "total_equity": -15949
+  },
+  "cash_flow": {
+    "operating_cash_flow": -2881,
+    "capex": -1787,
+    "free_cash_flow": -4668
+  }
+}

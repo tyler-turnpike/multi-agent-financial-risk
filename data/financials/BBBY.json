@@ -1,0 +1,32 @@
+{
+  "company": "Bed Bath & Beyond Inc.",
+  "ticker": "BBBY",
+  "fiscal_year": "FY2022",
+  "currency": "USD",
+  "unit": "millions",
+  "profile": "distressed",
+  "income_statement": {
+    "revenue": 5549,
+    "cogs": 4294,
+    "operating_income": -1357,
+    "ebit": -1357,
+    "interest_expense": 247,
+    "net_income": -1505
+  },
+  "balance_sheet": {
+    "current_assets": 1096,
+    "inventory": 770,
+    "cash_and_equivalents": 153,
+    "current_liabilities": 1724,
+    "short_term_debt": 328,
+    "long_term_debt": 1490,
+    "total_assets": 2445,
+    "total_liabilities": 4052,
+    "total_equity": -1607
+  },
+  "cash_flow": {
+    "operating_cash_flow": -838,
+    "capex": -117,
+    "free_cash_flow": -955
+  }
+}

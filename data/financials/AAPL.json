@@ -1,0 +1,32 @@
+{
+  "company": "Apple Inc.",
+  "ticker": "AAPL",
+  "fiscal_year": "FY2023",
+  "currency": "USD",
+  "unit": "millions",
+  "profile": "strong",
+  "income_statement": {
+    "revenue": 383285,
+    "cogs": 214137,
+    "operating_income": 114301,
+    "ebit": 114301,
+    "interest_expense": 3933,
+    "net_income": 96995
+  },
+  "balance_sheet": {
+    "current_assets": 143566,
+    "inventory": 6331,
+    "cash_and_equivalents": 29965,
+    "current_liabilities": 145308,
+    "short_term_debt": 9822,
+    "long_term_debt": 95281,
+    "total_assets": 352583,
+    "total_liabilities": 290437,
+    "total_equity": 62146
+  },
+  "cash_flow": {
+    "operating_cash_flow": 113736,
+    "capex": -10959,
+    "free_cash_flow": 102777
+  }
+}

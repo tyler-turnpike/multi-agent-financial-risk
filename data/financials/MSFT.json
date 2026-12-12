@@ -1,0 +1,32 @@
+{
+  "company": "Microsoft Corporation",
+  "ticker": "MSFT",
+  "fiscal_year": "FY2023",
+  "currency": "USD",
+  "unit": "millions",
+  "profile": "strong",
+  "income_statement": {
+    "revenue": 211915,
+    "cogs": 65863,
+    "operating_income": 88523,
+    "ebit": 88523,
+    "interest_expense": 1905,
+    "net_income": 72361
+  },
+  "balance_sheet": {
+    "current_assets": 184257,
+    "inventory": 2500,
+    "cash_and_equivalents": 111261,
+    "current_liabilities": 104149,
+    "short_term_debt": 5247,
+    "long_term_debt": 41990,
+    "total_assets": 411976,
+    "total_liabilities": 205753,
+    "total_equity": 206223
+  },
+  "cash_flow": {
+    "operating_cash_flow": 87582,
+    "capex": -28107,
+    "free_cash_flow": 59475
+  }
+}

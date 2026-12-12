@@ -1,0 +1,32 @@
+{
+  "company": "Johnson & Johnson",
+  "ticker": "JNJ",
+  "fiscal_year": "FY2023",
+  "currency": "USD",
+  "unit": "millions",
+  "profile": "mixed",
+  "income_statement": {
+    "revenue": 85159,
+    "cogs": 28912,
+    "operating_income": 15300,
+    "ebit": 15300,
+    "interest_expense": 1091,
+    "net_income": 13446
+  },
+  "balance_sheet": {
+    "current_assets": 45098,
+    "inventory": 10631,
+    "cash_and_equivalents": 21859,
+    "current_liabilities": 28593,
+    "short_term_debt": 3000,
+    "long_term_debt": 25881,
+    "total_assets": 167558,
+    "total_liabilities": 93092,
+    "total_equity": 74466
+  },
+  "cash_flow": {
+    "operating_cash_flow": 18761,
+    "capex": -4054,
+    "free_cash_flow": 14707
+  }
+}
