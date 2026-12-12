@@ -1,6 +1,6 @@
 # Multi-Agent Financial Risk Assessment: Bull vs Bear
 
-![tests](https://github.com/aryan-s-rathore/multi-agent-financial-risk/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/tyler-turnpike/multi-agent-financial-risk/actions/workflows/tests.yml/badge.svg)
 ![python](https://img.shields.io/badge/python-3.11-blue) ![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-purple) ![license](https://img.shields.io/badge/license-MIT-green)
 
 Six agents rate a company's financial risk. Two gather evidence, a **Bull** and a **Bear** argue opposite cases from that evidence, and a **Judge** issues the rating. The debate transcript is the explanation: every claim cites an evidence ID you can trace back to a ratio or a filing.
@@ -49,7 +49,7 @@ Bull and Bear get no retrieval tools on purpose. They can only argue from eviden
 ## Run it
 
 ```bash
-git clone https://github.com/aryan-s-rathore/multi-agent-financial-risk.git
+git clone https://github.com/tyler-turnpike/multi-agent-financial-risk.git
 cd multi-agent-financial-risk
 cp .env.example .env          # add OPENAI_API_KEY, or leave it empty for mock mode
 ./run.sh                      # venv + deps + frontend build + server
@@ -105,4 +105,4 @@ tests/         scanner + pipeline tests
 
 ---
 
-Built by **Aryan Singh Rathore** (BS-MS Economics, IIT Roorkee) · [GitHub](https://github.com/aryan-s-rathore)
+Built by **Aryan Singh Rathore** (BS-MS Economics, IIT Roorkee) · [GitHub](https://github.com/tyler-turnpike)
