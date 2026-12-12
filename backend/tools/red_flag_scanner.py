@@ -16,7 +16,7 @@ WARN_KEYWORDS = [
     "impairment", "write-down", "write-off",
     "restructuring", "workforce reduction", "layoffs",
     "litigation", "lawsuit", "settlement",
-    "regulatory", "fda", "faa", "faа scrutiny",
+    "regulatory", "fda", "faa",
     "concentration risk", "customer concentration",
     "supply chain disruption",
     "operating loss", "net loss",
@@ -26,40 +26,54 @@ WARN_KEYWORDS = [
 ]
 
 
+NEGATIONS = ("no ", "not ", "without ", "absence of ", "free of ")
+
+
+def _is_negated(text_lower: str, idx: int, window: int = 40) -> bool:
+    """True if the keyword at idx sits in a negated phrase, e.g. 'no going-concern language'."""
+    before = text_lower[max(0, idx - window):idx]
+    # only look back within the same sentence
+    before = re.split(r"[.!?\n]", before)[-1]
+    return any(neg in before for neg in NEGATIONS)
+
+
+def _first_affirmed(text_lower: str, keyword: str) -> int:
+    """Index of the first whole-word, non-negated occurrence of keyword, or -1."""
+    for m in re.finditer(r"(?<![a-z])" + re.escape(keyword) + r"(?![a-z])", text_lower):
+        if not _is_negated(text_lower, m.start()):
+            return m.start()
+    return -1
+
+
 def scan(text: str) -> list[dict]:
-    """Return found red flags with severity and surrounding context."""
+    """Return found red flags with severity and surrounding context.
+
+    Matches whole words only and skips negated mentions
+    ("no going-concern language" is a clean signal, not a red flag).
+    """
     text_lower = text.lower()
     findings = []
     seen_keywords = set()
 
-    for keyword in CRITICAL_KEYWORDS:
-        if keyword in text_lower and keyword not in seen_keywords:
+    for severity, keywords in (("critical", CRITICAL_KEYWORDS), ("warn", WARN_KEYWORDS)):
+        for keyword in keywords:
+            if keyword in seen_keywords:
+                continue
+            idx = _first_affirmed(text_lower, keyword)
+            if idx == -1:
+                continue
             seen_keywords.add(keyword)
-            context = _extract_context(text, keyword, chars=200)
             findings.append({
                 "keyword": keyword,
-                "severity": "critical",
-                "context": context,
-            })
-
-    for keyword in WARN_KEYWORDS:
-        if keyword in text_lower and keyword not in seen_keywords:
-            seen_keywords.add(keyword)
-            context = _extract_context(text, keyword, chars=200)
-            findings.append({
-                "keyword": keyword,
-                "severity": "warn",
-                "context": context,
+                "severity": severity,
+                "context": _extract_context(text, idx, len(keyword), chars=200),
             })
 
     return findings
 
 
-def _extract_context(text: str, keyword: str, chars: int = 200) -> str:
-    idx = text.lower().find(keyword)
-    if idx == -1:
-        return ""
+def _extract_context(text: str, idx: int, length: int, chars: int = 200) -> str:
     start = max(0, idx - chars // 2)
-    end = min(len(text), idx + len(keyword) + chars // 2)
+    end = min(len(text), idx + length + chars // 2)
     snippet = text[start:end].strip()
     return f"...{snippet}..."

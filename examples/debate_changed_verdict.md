@@ -37,7 +37,6 @@ The qualitative agent parsed SVB's 2022 10-K filing with the red-flag scanner. I
 | **$91.3B in held-to-maturity (HTM) securities with $15.16B in unrealized losses — NOT reflected in capital ratios** | QL1 | CRITICAL |
 | **94% of deposits are uninsured (above FDIC $250K limit) — concentrated in VC/startup clients** | QL2 | CRITICAL |
 | Declining net interest margin as rising rates compress spread | QL3 | WARN |
-| Going-concern language found in surrounding context (post-collapse) | QL4 | CRITICAL |
 
 ### The Debate
 
